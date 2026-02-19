@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Untuk Kamu 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0612;font-family:'Noto Serif JP',serif;}
+canvas{position:fixed;inset:0;z-index:0;}
+#hc{z-index:20;pointer-events:none;}
+
+/* ── INTRO — Sakura Blooming ── */
+#intro{
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 60%,#1a0a1e 0%,#0a0612 70%);
+  transition:opacity 1.8s ease;
+}
+#bloom-canvas{position:absolute;inset:0;z-index:0;}
+#intro-content{position:relative;z-index:2;text-align:center;}
+#intro-text{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.4rem);
+  color:rgba(255,210,225,0.0);
+  letter-spacing:0.18em;margin-bottom:2.5rem;
+  animation:fadeInText 2s ease 2.5s forwards;
+}
+@keyframes fadeInText{to{color:rgba(255,210,225,0.85);}}
+#intro-btn{
+  padding:0.9rem 3rem;
+  border:1px solid rgba(255,160,190,0.5);
+  background:rgba(255,100,140,0.07);
+  color:rgba(255,220,235,0.9);
+  font-family:'Playfair Display',serif;
+  font-size:1rem;letter-spacing:0.18em;
+  cursor:pointer;border-radius:60px;
+  transition:all 0.35s;backdrop-filter:blur(6px);
+  opacity:0;animation:fadeInBtn 1s ease 3.5s forwards;
+}
+@keyframes fadeInBtn{to{opacity:1;}}
+#intro-btn:hover{background:rgba(255,100,140,0.22);transform:scale(1.06);border-color:rgba(255,160,190,0.9);}
+
+/* ── MAIN SCENE ── */
+#scene{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 1.6s ease 0.4s;
+}
+#scene.show{opacity:1;pointer-events:all;}
+
+.title-wrap{text-align:center;margin-bottom:1.8rem;}
+.title-sub{
+  font-size:0.75rem;letter-spacing:0.45em;
+  color:rgba(255,180,200,0.6);text-transform:uppercase;
+  opacity:0;transform:translateY(14px);
+  transition:all 1s ease 0.8s;
+}
+.title-main{
+  font-family:'Playfair Display',serif;font-weight:700;
+  font-size:clamp(2.2rem,5.5vw,4.2rem);
+  background:linear-gradient(135deg,#ffb3c8 0%,#ff6b9d 40%,#ffcce0 70%,#ffd6e8 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 22px rgba(255,100,150,0.55));
+  opacity:0;transform:translateY(22px) scale(0.94);
+  transition:all 1.3s cubic-bezier(.16,1,.3,1) 1.2s;line-height:1.1;
+}
+.title-hari{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(1.1rem,2.8vw,1.8rem);
+  color:rgba(255,210,225,0.75);
+  opacity:0;transform:translateY(10px);
+  transition:all 1s ease 2s;margin-top:0.3rem;
+}
+.card{
+  position:relative;max-width:520px;width:90%;
+  padding:2.4rem 2.8rem;
+  border:1px solid rgba(255,160,180,0.18);border-radius:22px;
+  background:rgba(255,255,255,0.03);backdrop-filter:blur(12px);
+  box-shadow:0 0 70px rgba(255,80,120,0.07),inset 0 0 40px rgba(255,100,140,0.04);
+  opacity:0;transform:translateY(32px);
+  transition:all 1.3s cubic-bezier(.16,1,.3,1) 2.6s;text-align:center;
+}
+.card::before{
+  content:'';position:absolute;inset:-1px;border-radius:23px;
+  background:linear-gradient(135deg,rgba(255,150,180,0.18),rgba(255,80,120,0.04),rgba(255,150,180,0.14));
+  z-index:-1;
+}
+.card p{font-weight:300;font-size:clamp(0.86rem,1.8vw,1.02rem);line-height:2.1;color:rgba(255,230,238,0.86);margin-bottom:1.1rem;}
+.card .em{font-family:'Playfair Display',serif;font-style:italic;color:#ffb3c8;font-size:1.12em;}
+.card .sign{margin-top:1.4rem;font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;color:rgba(255,180,200,0.7);}
+
+.replay-btn{
+  margin-top:1.8rem;padding:0.6rem 2rem;
+  border:1px solid rgba(255,160,180,0.3);background:transparent;
+  color:rgba(255,200,215,0.6);font-size:0.8rem;letter-spacing:0.2em;
+  border-radius:50px;cursor:pointer;
+  opacity:0;transition:opacity 1s ease 5s,background 0.3s;
+}
+.replay-btn:hover{background:rgba(255,100,130,0.15);}
+
+.scene-loaded .title-sub{opacity:1;transform:translateY(0);}
+.scene-loaded .title-main{opacity:1;transform:translateY(0) scale(1);}
+.scene-loaded .title-hari{opacity:1;transform:translateY(0);}
+.scene-loaded .card{opacity:1;transform:translateY(0);}
+.scene-loaded .replay-btn{opacity:1;}
+
+/* ── CLOSING — Zootopia ── */
+#outro{
+  position:fixed;inset:0;z-index:200;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 50%,#0d1a2e 0%,#060e1a 100%);
+  opacity:0;pointer-events:none;
+  transition:opacity 1.5s ease;
+}
+#outro.show{opacity:1;pointer-events:all;}
+#outro-canvas{position:absolute;inset:0;}
+#outro-content{position:relative;z-index:2;text-align:center;}
+
+/* Zootopia title style */
+.zoo-title{
+  font-family:'Playfair Display',serif;font-weight:700;
+  font-size:clamp(2rem,5vw,4rem);
+  background:linear-gradient(135deg,#ff9d00,#ffcc44,#ff6600,#ffaa00);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 18px rgba(255,160,0,0.7));
+  letter-spacing:0.08em;
+  opacity:0;transform:scale(0.7);
+  transition:all 1.2s cubic-bezier(.16,1,.3,1) 0.8s;
+}
+.zoo-sub{
+  font-size:clamp(0.8rem,2vw,1rem);letter-spacing:0.35em;
+  color:rgba(255,200,100,0.6);text-transform:uppercase;
+  margin-top:0.4rem;
+  opacity:0;transition:opacity 1s ease 1.8s;
+}
+.zoo-msg{
+  margin-top:1.8rem;max-width:420px;width:90%;
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(0.95rem,2.2vw,1.2rem);
+  color:rgba(255,220,160,0.85);line-height:1.8;
+  opacity:0;transition:opacity 1.2s ease 2.5s;
+}
+.zoo-back{
+  margin-top:2.5rem;
+  padding:0.7rem 2.2rem;
+  border:1px solid rgba(255,160,60,0.4);background:rgba(255,140,0,0.08);
+  color:rgba(255,210,120,0.85);font-family:'Noto Serif JP',serif;
+  font-size:0.82rem;letter-spacing:0.2em;border-radius:50px;cursor:pointer;
+  opacity:0;transition:opacity 1s ease 3.5s,background 0.3s;
+}
+.zoo-back:hover{background:rgba(255,140,0,0.2);}
+#outro.show .zoo-title{opacity:1;transform:scale(1);}
+#outro.show .zoo-sub{opacity:1;}
+#outro.show .zoo-msg{opacity:1;}
+#outro.show .zoo-back{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- BG canvas (sakura rain) -->
+<canvas id="c"></canvas>
+<!-- Heart burst canvas -->
+<canvas id="hc"></canvas>
+
+<!-- ═══ INTRO: Blooming Sakura ═══ -->
+<div id="intro">
+  <canvas id="bloom-canvas"></canvas>
+  <div id="intro-content">
+    <div id="intro-text">ada sesuatu yang mekar, untukmu ...</div>
+    <button id="intro-btn" onclick="startSurprise()">Buka Sekarang 🌸</button>
+  </div>
+</div>
+
+<!-- ═══ MAIN SCENE ═══ -->
+<div id="scene">
+  <div class="title-wrap">
+    <div class="title-sub">sebuah kejutan kecil</div>
+
+  </div>
+  <div class="card">
+    <p>Telat sih ngucapin Valentine<br>
+    tapi ya anggap aja ini ucapan versi slow response<br>
+    <span class="em">Semoga hari-harimu selalu lancar,</span><br>
+    apa pun yang lagi kamu kejar semoga dimudahkan</p>
+    <p>Semoga juga lebih sering ketawa daripada kesel<br>
+    dan lebih banyak hal baik datang ke kamu,<br>
+    Makasih ya selama ini udah jadi teman ngobrol yang asik<br>
+    <span class="em">Kadang obrolan random aja bisa bikin hari jadi lebih ringan.</span></p>
+    <p>Ya pokoknya, tetap jadi kamu yang sekarang.<br>
+    simple, santai, dan nggak ribet.</p>
+    <div class="sign">— Itu aja sih 🌹</div>
+  </div>
+  <button class="replay-btn" onclick="showOutro()">🦊 Lihat Pesanku Untukmu</button>
+</div>
+
+<!-- ═══ OUTRO: Zootopia closing ═══ -->
+<div id="outro">
+  <canvas id="outro-canvas"></canvas>
+  <div id="outro-content">
+    <!-- Zootopia fox & bunny drawn in SVG canvas style -->
+    <div id="zoo-art" style="margin-bottom:1.4rem;"></div>
+    <div class="zoo-title">ZOOTOPIA</div>
+    <div class="zoo-sub">✦ anyone can be anything ✦</div>
+    <div class="zoo-msg">
+      "Seperti Nick &amp; Judy —<br>
+      kamu selalu bisa menemukan caramu,<br>
+      <em>dan aku selalu ada di sisimu.</em><br>
+      Happy Birthday, kamu luar biasa 🧡"
+    </div>
+    <button class="zoo-back" onclick="backToMain()">← Kembali</button>
+  </div>
+</div>
+
+<script>
+const rnd=(a,b)=>Math.random()*(b-a)+a;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let W,H;
+
+/* ═══════════════════════════════
+   BG CANVAS — falling sakura
+═══════════════════════════════ */
+const bgC=document.getElementById("c");
+const bgX=bgC.getContext("2d");
+const hcC=document.getElementById("hc");
+const hcX=hcC.getContext("2d");
+
+function resize(){
+  W=bgC.width=hcC.width=innerWidth;
+  H=bgC.height=hcC.height=innerHeight;
+}
+window.addEventListener("resize",resize);resize();
+
+class StarBG{
+  constructor(){this.reset();}
+  reset(){this.x=rnd(0,W);this.y=rnd(0,H);this.r=rnd(0.3,1.4);this.a=rnd(0.1,0.75);this.sp=rnd(0.003,0.012);this.hue=rnd(300,360);}
+  tick(){this.a+=this.sp;if(this.a>0.8||this.a<0.08)this.sp*=-1;}
+  draw(){bgX.beginPath();bgX.arc(this.x,this.y,this.r,0,Math.PI*2);bgX.fillStyle=`hsla(${this.hue},80%,90%,${this.a})`;bgX.fill();}
+}
+const bgStars=[];for(let i=0;i<160;i++)bgStars.push(new StarBG());
+
+class FallingPetal{
+  constructor(init){
+    this.x=rnd(0,W);this.y=init?rnd(-80,H):rnd(-80,-10);
+    this.sz=rnd(5,13);this.vx=rnd(-0.5,0.5);this.vy=rnd(0.45,1.1);
+    this.rot=rnd(0,Math.PI*2);this.rsp=rnd(-0.022,0.022);
+    this.sw=rnd(0.008,0.018);this.swO=rnd(0,100);
+    this.a=rnd(0.4,0.88);this.hue=rnd(336,354);
+  }
+  tick(t){
+    this.y+=this.vy;this.x+=this.vx+Math.sin(t*this.sw+this.swO)*0.45;this.rot+=this.rsp;
+    if(this.y>H+30){this.y=-18;this.x=rnd(0,W);}
+  }
+  draw(){
+    bgX.save();bgX.globalAlpha=this.a;bgX.translate(this.x,this.y);bgX.rotate(this.rot);
+    bgX.beginPath();bgX.moveTo(0,0);
+    bgX.bezierCurveTo(this.sz*.5,-this.sz*1.1,this.sz*1.6,-this.sz*.7,this.sz,0);
+    bgX.bezierCurveTo(this.sz*1.6,this.sz*.7,this.sz*.5,this.sz*1.1,0,0);
+    const g=bgX.createRadialGradient(this.sz*.4,-this.sz*.2,0,this.sz*.4,-this.sz*.2,this.sz*1.1);
+    g.addColorStop(0,`hsla(${this.hue},100%,93%,1)`);g.addColorStop(1,`hsla(${this.hue},80%,76%,0.2)`);
+    bgX.fillStyle=g;bgX.fill();bgX.restore();
+  }
+}
+const bgPetals=[];for(let i=0;i<75;i++)bgPetals.push(new FallingPetal(true));
+
+class GlowOrb{
+  constructor(){this.x=rnd(0,W);this.y=rnd(0,H);this.r=rnd(55,170);this.a=rnd(0.015,0.055);this.sp=rnd(0.001,0.003);this.hue=rnd(300,360);}
+  tick(){this.a+=this.sp;if(this.a>0.075||this.a<0.01)this.sp*=-1;}
+  draw(){const g=bgX.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r);g.addColorStop(0,`hsla(${this.hue},80%,68%,${this.a})`);g.addColorStop(1,"transparent");bgX.fillStyle=g;bgX.beginPath();bgX.arc(this.x,this.y,this.r,0,Math.PI*2);bgX.fill();}
+}
+const bgOrbs=[];for(let i=0;i<7;i++)bgOrbs.push(new GlowOrb());
+
+function bgLoop(t){
+  bgX.clearRect(0,0,W,H);
+  const sky=bgX.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#0a0612");sky.addColorStop(.5,"#150820");sky.addColorStop(1,"#1a0a1a");
+  bgX.fillStyle=sky;bgX.fillRect(0,0,W,H);
+  bgOrbs.forEach(o=>{o.tick();o.draw();});
+  bgStars.forEach(s=>{s.tick();s.draw();});
+  bgPetals.forEach(p=>{p.tick(t);p.draw();});
+  requestAnimationFrame(bgLoop);
+}
+requestAnimationFrame(bgLoop);
+
+/* ═══════════════════════════════
+   BLOOM CANVAS — sakura blooming from center
+═══════════════════════════════ */
+const blC=document.getElementById("bloom-canvas");
+const blX=blC.getContext("2d");
+function resizeBloom(){blC.width=innerWidth;blC.height=innerHeight;}
+window.addEventListener("resize",resizeBloom);resizeBloom();
+
+/* A single sakura branch with flowers blooming */
+let bloomT=0; // 0→1 bloom progress
+const BRANCH_FLOWERS=[];
+
+function initBloomFlowers(){
+  BRANCH_FLOWERS.length=0;
+  const cx=blC.width/2, cy=blC.height*0.55;
+  // Main branches radiate from center
+  const branches=[
+    {angle:-Math.PI/2,len:blC.height*0.32},
+    {angle:-Math.PI/2-0.5,len:blC.height*0.24},
+    {angle:-Math.PI/2+0.5,len:blC.height*0.24},
+    {angle:-Math.PI/2-0.9,len:blC.height*0.17},
+    {angle:-Math.PI/2+0.9,len:blC.height*0.17},
+    {angle:-Math.PI/2-1.2,len:blC.height*0.12},
+    {angle:-Math.PI/2+1.2,len:blC.height*0.12},
+  ];
+  branches.forEach((br,bi)=>{
+    const steps=5+bi;
+    for(let s=0;s<=steps;s++){
+      const t=s/steps;
+      const wobble=Math.sin(t*Math.PI*2+bi)*12;
+      const bx=cx+Math.cos(br.angle+wobble*0.01)*br.len*t;
+      const by=cy+Math.sin(br.angle)*br.len*t;
+      if(s>0){
+        BRANCH_FLOWERS.push({
+          x:bx+rnd(-18,18),y:by+rnd(-18,18),
+          delay:rnd(0,0.55)+bi*0.04+t*0.3,
+          sz:rnd(8,18),
+          hue:rnd(335,355),
+          rot:rnd(0,Math.PI*2),
+          petals:5,
+        });
+      }
+    }
+  });
+}
+initBloomFlowers();
+window.addEventListener("resize",initBloomFlowers);
+
+function drawSakuraFlower(x,y,sz,hue,rot,progress){
+  if(progress<=0)return;
+  const p=Math.min(progress,1);
+  blX.save();blX.translate(x,y);blX.rotate(rot);
+  blX.globalAlpha=p*0.92;
+  blX.shadowBlur=p*12;blX.shadowColor=`hsla(${hue},100%,80%,0.6)`;
+  for(let i=0;i<5;i++){
+    blX.save();blX.rotate((Math.PI*2/5)*i);
+    const pw=sz*0.5*p,ph=sz*1.1*p;
+    blX.beginPath();blX.moveTo(0,0);
+    blX.bezierCurveTo(-pw*0.5,-ph*0.25,-pw*0.6,-ph*0.7,0,-ph);
+    blX.bezierCurveTo(pw*0.6,-ph*0.7,pw*0.5,-ph*0.25,0,0);
+    const g=blX.createLinearGradient(0,0,0,-ph);
+    g.addColorStop(0,`hsla(${hue},100%,80%,1)`);
+    g.addColorStop(1,`hsla(${hue},60%,95%,0.7)`);
+    blX.fillStyle=g;blX.fill();blX.restore();
+  }
+  // Center stamen
+  blX.beginPath();blX.arc(0,0,sz*0.18*p,0,Math.PI*2);
+  blX.fillStyle=`hsla(55,100%,80%,${p})`;blX.fill();
+  blX.restore();
+}
+
+function drawBranches(cx,cy){
+  blX.strokeStyle="rgba(80,40,30,0.7)";blX.lineCap="round";
+  const progress=Math.min(bloomT*2,1);
+  if(progress<=0)return;
+  const branches=[
+    {angle:-Math.PI/2,len:blC.height*0.32,w:6},
+    {angle:-Math.PI/2-0.5,len:blC.height*0.24,w:4},
+    {angle:-Math.PI/2+0.5,len:blC.height*0.24,w:4},
+    {angle:-Math.PI/2-0.9,len:blC.height*0.17,w:2.5},
+    {angle:-Math.PI/2+0.9,len:blC.height*0.17,w:2.5},
+    {angle:-Math.PI/2-1.2,len:blC.height*0.12,w:1.5},
+    {angle:-Math.PI/2+1.2,len:blC.height*0.12,w:1.5},
+  ];
+  branches.forEach((br,bi)=>{
+    const brP=clamp((progress-bi*0.06)/0.5,0,1);
+    if(brP<=0)return;
+    const ex=cx+Math.cos(br.angle)*br.len*brP;
+    const ey=cy+Math.sin(br.angle)*br.len*brP;
+    blX.lineWidth=br.w;blX.globalAlpha=0.65;
+    blX.beginPath();blX.moveTo(cx,cy);blX.lineTo(ex,ey);blX.stroke();
+  });
+  blX.globalAlpha=1;
+}
+
+function bloomLoop(){
+  blX.clearRect(0,0,blC.width,blC.height);
+  const cx=blC.width/2, cy=blC.height*0.55;
+  drawBranches(cx,cy);
+  BRANCH_FLOWERS.forEach(f=>{
+    const localP=clamp((bloomT-f.delay)/0.35,0,1);
+    drawSakuraFlower(f.x,f.y,f.sz,f.hue,f.rot,localP);
+  });
+  if(bloomT<1.4){
+    bloomT+=0.003;
+    requestAnimationFrame(bloomLoop);
+  }
+}
+requestAnimationFrame(bloomLoop);
+
+/* ═══════════════════════════════
+   HEART BURST
+═══════════════════════════════ */
+let hearts=[];
+class Heart{
+  constructor(x,y,big){
+    this.x=x;this.y=y;this.sz=big?rnd(18,36):rnd(7,18);
+    this.vx=rnd(-3.5,3.5);this.vy=rnd(-5.5,-1.5);
+    this.life=1;this.decay=rnd(0.008,0.02);
+    this.rot=rnd(-0.5,0.5);this.hue=rnd(330,360);this.glow=big;
+  }
+  tick(){this.x+=this.vx;this.vy+=0.07;this.y+=this.vy;this.life-=this.decay;this.vx*=0.99;}
+  draw(){
+    hcX.save();hcX.globalAlpha=this.life;hcX.translate(this.x,this.y);hcX.rotate(this.rot);
+    const s=this.sz;
+    if(this.glow){hcX.shadowBlur=22;hcX.shadowColor=`hsl(${this.hue},100%,70%)`;}
+    hcX.fillStyle=`hsl(${this.hue},100%,68%)`;
+    hcX.beginPath();hcX.moveTo(0,s*.25);
+    hcX.bezierCurveTo(0,0,-s,0,-s,-s*.5);
+    hcX.bezierCurveTo(-s,-s*1.1,0,-s*1.1,0,-s*.6);
+    hcX.bezierCurveTo(0,-s*1.1,s,-s*1.1,s,-s*.5);
+    hcX.bezierCurveTo(s,0,0,0,0,s*.25);
+    hcX.fill();hcX.restore();
+  }
+}
+function heartLoop(){
+  hcX.clearRect(0,0,W,H);
+  hearts=hearts.filter(h=>h.life>0);
+  hearts.forEach(h=>{h.tick();h.draw();});
+  requestAnimationFrame(heartLoop);
+}
+requestAnimationFrame(heartLoop);
+
+function burstHearts(cx,cy,n=30){
+  for(let i=0;i<n;i++){
+    const a=rnd(0,Math.PI*2),d=rnd(20,110);
+    hearts.push(new Heart(cx+Math.cos(a)*d*rnd(0,1),cy+Math.sin(a)*d*rnd(0,1),i<8));
+  }
+}
+document.addEventListener("click",e=>{
+  const outro=document.getElementById("outro");
+  if(!outro.classList.contains("show"))burstHearts(e.clientX,e.clientY);
+});
+
+/* ═══════════════════════════════
+   OUTRO CANVAS — Zootopia night city glow
+═══════════════════════════════ */
+const outC=document.getElementById("outro-canvas");
+const outX=outC.getContext("2d");
+function resizeOut(){outC.width=innerWidth;outC.height=innerHeight;}
+window.addEventListener("resize",resizeOut);resizeOut();
+
+/* Draw Judy (bunny) + Nick (fox) as cute SVG-style canvas art */
+function drawZootopiaArt(container){
+  const svgW=260,svgH=200;
+  const svg=`
+  <svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ff9900" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="#ff6600" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <!-- Glow bg -->
+    <ellipse cx="130" cy="160" rx="110" ry="40" fill="url(#glow)"/>
+
+    <!-- ── NICK FOX (right) ── -->
+    <!-- Body -->
+    <ellipse cx="158" cy="148" rx="26" ry="30" fill="#e06820"/>
+    <!-- Belly -->
+    <ellipse cx="158" cy="155" rx="16" ry="18" fill="#f5d5a0"/>
+    <!-- Head -->
+    <circle cx="158" cy="108" r="28" fill="#e06820"/>
+    <!-- Snout -->
+    <ellipse cx="158" cy="118" rx="12" ry="9" fill="#f5d5a0"/>
+    <!-- Nose -->
+    <ellipse cx="158" cy="113" rx="4" ry="3" fill="#2a1010"/>
+    <!-- Eyes -->
+    <circle cx="149" cy="103" r="5" fill="#fff"/>
+    <circle cx="167" cy="103" r="5" fill="#fff"/>
+    <circle cx="150" cy="103" r="3" fill="#2a6020"/>
+    <circle cx="168" cy="103" r="3" fill="#2a6020"/>
+    <circle cx="151" cy="102" r="1.2" fill="#000"/>
+    <circle cx="169" cy="102" r="1.2" fill="#000"/>
+    <!-- Ear left -->
+    <ellipse cx="144" cy="84" rx="7" ry="14" fill="#e06820" transform="rotate(-12,144,84)"/>
+    <ellipse cx="144" cy="86" rx="4" ry="10" fill="#c04010" transform="rotate(-12,144,86)"/>
+    <!-- Ear right -->
+    <ellipse cx="172" cy="84" rx="7" ry="14" fill="#e06820" transform="rotate(12,172,84)"/>
+    <ellipse cx="172" cy="86" rx="4" ry="10" fill="#c04010" transform="rotate(12,172,86)"/>
+    <!-- Smile -->
+    <path d="M150,122 Q158,130 166,122" stroke="#2a1010" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <!-- Tie / green shirt hint -->
+    <polygon points="158,136 154,148 158,145 162,148" fill="#3a8030"/>
+    <!-- Tail -->
+    <ellipse cx="186" cy="165" rx="14" ry="8" fill="#e06820" transform="rotate(-30,186,165)"/>
+    <ellipse cx="189" cy="161" rx="7" ry="4" fill="#f5f0e0" transform="rotate(-30,189,161)"/>
+
+    <!-- ── JUDY BUNNY (left) ── -->
+    <!-- Body -->
+    <ellipse cx="102" cy="150" rx="22" ry="26" fill="#b0a0c8"/>
+    <!-- Belly -->
+    <ellipse cx="102" cy="156" rx="13" ry="16" fill="#e8ddf0"/>
+    <!-- Head -->
+    <circle cx="102" cy="112" r="24" fill="#b0a0c8"/>
+    <!-- Snout -->
+    <ellipse cx="102" cy="121" rx="10" ry="7.5" fill="#e8ddf0"/>
+    <!-- Nose -->
+    <ellipse cx="102" cy="117" rx="3.5" ry="2.5" fill="#e05080"/>
+    <!-- Eyes (purple) -->
+    <circle cx="94" cy="107" r="5" fill="#fff"/>
+    <circle cx="110" cy="107" r="5" fill="#fff"/>
+    <circle cx="95" cy="107" r="3" fill="#7040c0"/>
+    <circle cx="111" cy="107" r="3" fill="#7040c0"/>
+    <circle cx="96" cy="106" r="1.2" fill="#000"/>
+    <circle cx="112" cy="106" r="1.2" fill="#000"/>
+    <!-- Ears long -->
+    <ellipse cx="90" cy="78" rx="6" ry="24" fill="#b0a0c8" transform="rotate(-8,90,78)"/>
+    <ellipse cx="90" cy="78" rx="3.5" ry="19" fill="#e05080" transform="rotate(-8,90,78)"/>
+    <ellipse cx="114" cy="78" rx="6" ry="24" fill="#b0a0c8" transform="rotate(8,114,78)"/>
+    <ellipse cx="114" cy="78" rx="3.5" ry="19" fill="#e05080" transform="rotate(8,114,78)"/>
+    <!-- Smile -->
+    <path d="M95,125 Q102,132 109,125" stroke="#2a1010" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <!-- Police badge hint -->
+    <circle cx="102" cy="140" r="5" fill="#ffcc00"/>
+    <text x="102" y="143" text-anchor="middle" font-size="5" fill="#806000" font-weight="bold">ZPD</text>
+    <!-- Tail -->
+    <circle cx="82" cy="172" r="9" fill="#f0eef8"/>
+
+    <!-- ── HEART between them ── -->
+    <path d="M130,128 c0,0,-5,-8,0,-8 s5,8,0,8 c0,0,5,-8,10,-8 s5,8,0,8 z"
+          fill="#ff5588" transform="scale(1.4) translate(-55,-28)"/>
+
+    <!-- Stars / sparkles -->
+    <g fill="#ffdd44" opacity="0.85">
+      <polygon points="20,30 22,26 24,30 20,28 24,28" transform="scale(0.9)"/>
+      <polygon points="235,20 237,16 239,20 235,18 239,18" transform="scale(0.85)"/>
+      <polygon points="240,150 242,146 244,150 240,148 244,148" transform="scale(0.75)"/>
+      <polygon points="15,140 17,136 19,140 15,138 19,138" transform="scale(0.8)"/>
+    </g>
+  </svg>`;
+  container.innerHTML=svg;
+}
+
+// Star particles for outro bg
+let outStars=[];
+function initOutStars(){
+  outStars=[];
+  for(let i=0;i<120;i++){
+    outStars.push({x:rnd(0,outC.width),y:rnd(0,outC.height),r:rnd(0.3,1.5),a:rnd(0.1,0.7),sp:rnd(0.004,0.014),hue:rnd(30,60)});
+  }
+}
+initOutStars();
+
+function outroLoop(t){
+  const ow=outC.width,oh=outC.height;
+  outX.clearRect(0,0,ow,oh);
+  const sky=outX.createLinearGradient(0,0,0,oh);
+  sky.addColorStop(0,"#060c1c");sky.addColorStop(0.6,"#0d1828");sky.addColorStop(1,"#111020");
+  outX.fillStyle=sky;outX.fillRect(0,0,ow,oh);
+
+  // City silhouette
+  outX.fillStyle="rgba(10,15,30,0.9)";
+  const blds=[
+    [0,oh*0.7,60,oh*0.35],[55,oh*0.7,50,oh*0.28],[100,oh*0.7,70,oh*0.42],
+    [165,oh*0.7,55,oh*0.32],[215,oh*0.7,80,oh*0.38],[290,oh*0.7,65,oh*0.3],
+    [350,oh*0.7,50,oh*0.44],[395,oh*0.7,90,oh*0.36],[480,oh*0.7,60,oh*0.25],
+    [535,oh*0.7,55,oh*0.39],[585,oh*0.7,75,oh*0.32],[655,oh*0.7,50,oh*0.28],
+    [700,oh*0.7,80,oh*0.41],[775,oh*0.7,60,oh*0.33],[830,oh*0.7,70,oh*0.37],
+  ];
+  blds.forEach(b=>{outX.fillRect(b[0],b[1]-b[3],b[2],b[3]+oh*0.32);});
+
+  // City glow strip
+  const cg=outX.createLinearGradient(0,oh*0.68,0,oh*0.78);
+  cg.addColorStop(0,"rgba(255,160,40,0.08)");cg.addColorStop(1,"transparent");
+  outX.fillStyle=cg;outX.fillRect(0,oh*0.68,ow,oh*0.12);
+
+  // Stars
+  outStars.forEach(s=>{
+    s.a+=s.sp;if(s.a>0.75||s.a<0.08)s.sp*=-1;
+    outX.beginPath();outX.arc(s.x,s.y,s.r,0,Math.PI*2);
+    outX.fillStyle=`hsla(${s.hue},70%,90%,${s.a})`;outX.fill();
+  });
+
+  // Moon
+  outX.save();
+  outX.shadowBlur=50;outX.shadowColor="rgba(255,200,80,0.5)";
+  const mg=outX.createRadialGradient(ow*0.15,oh*0.18,5,ow*0.15,oh*0.18,40);
+  mg.addColorStop(0,"#fff8cc");mg.addColorStop(0.7,"#ffdd88");mg.addColorStop(1,"rgba(255,200,80,0)");
+  outX.fillStyle=mg;outX.beginPath();outX.arc(ow*0.15,oh*0.18,40,0,Math.PI*2);outX.fill();
+  outX.restore();
+
+  requestAnimationFrame(outroLoop);
+}
+requestAnimationFrame(outroLoop);
+
+/* ═══════════════════════════════
+   FLOW CONTROL
+═══════════════════════════════ */
+function startSurprise(){
+  const intro=document.getElementById("intro");
+  intro.style.opacity="0";
+  setTimeout(()=>{intro.style.display="none";},1800);
+  const scene=document.getElementById("scene");
+  scene.classList.add("show");
+  setTimeout(()=>{
+    scene.classList.add("scene-loaded");
+    setTimeout(()=>burstHearts(W/2,H*0.28),1800);
+    setTimeout(()=>burstHearts(W*0.22,H*0.5),2700);
+    setTimeout(()=>burstHearts(W*0.78,H*0.5),3100);
+  },300);
+}
+
+function showOutro(){
+  const outro=document.getElementById("outro");
+  drawZootopiaArt(document.getElementById("zoo-art"));
+  outro.style.display="flex";
+  setTimeout(()=>outro.classList.add("show"),50);
+}
+
+function backToMain(){
+  const outro=document.getElementById("outro");
+  outro.classList.remove("show");
+  setTimeout(()=>{outro.style.display="none";},1600);
+}
+
+/* Prevent default canvas click on outro */
+document.getElementById("outro").addEventListener("click",e=>e.stopPropagation());
+</script>
+</body>
+</html>
